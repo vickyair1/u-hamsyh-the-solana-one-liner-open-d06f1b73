@@ -1,17 +1,25 @@
-import os
+from pathlib import Path
 
-ENTRY = "Solana clears a whole city\u2019s payments in one blink \u2014 each settled in 400 milliseconds, for less than a penny, with no bank in between."
+OPENING = "Solana clears a whole city\u2019s payments in one blink"
+MIDDLE = "each settled in 400 milliseconds"
+ENDING = "for less than a penny, with no bank in between."
 
 
-def main():
-    line = ENTRY
-    assert 1 <= len(line) <= 200, "entry must be 1-200 chars"
-    assert "\n" not in line and "\r" not in line, "entry must be a single line"
-    assert line.strip(), "entry must not be only whitespace"
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
-        f.write(line)
+def build_line():
+    dash = "\u2014"
+    return f"{OPENING} {dash} {MIDDLE}, {ENDING}"
+
+
+def emit():
+    text = build_line()
+    if not 1 <= len(text) <= 200:
+        raise ValueError("entry length out of range")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must stay on one line")
+    target = Path("/output/entry.txt")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8", newline="")
 
 
 if __name__ == "__main__":
-    main()
+    emit()
